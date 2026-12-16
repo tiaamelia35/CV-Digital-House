@@ -21,6 +21,7 @@ import HasilPersetujuan from "./pages/HasilPersetujuan";
 import DisetujuiRevisi from "./pages/DisetujuiRevisi";
 import DataBarang from "./pages/DataBarang";
 import TambahBarang from "./pages/TambahBarang";
+import Keuangan from "./pages/Keuangan";
 
 function App() {
   return (
@@ -82,6 +83,7 @@ function App() {
           path="/disetujui-revisi"
           element={<DisetujuiRevisi />}
         />
+        <Route path="/dashboard-keuangan" element={<Keuangan />} />
       </Routes>
     </BrowserRouter>
   );
