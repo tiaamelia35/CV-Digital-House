@@ -1,4 +1,4 @@
-.layout-container {
+.penerimaan-page.layout-container {
   display: flex;
   min-height: 100vh;
   background-color: #f8fafc;
@@ -293,20 +293,20 @@
   background-color: #f8fafc;
 }
 
-.font-semibold {
+.penerimaan-page .font-semibold {
   font-weight: 600;
 }
 
-.text-navy {
+.penerimaan-page .text-navy {
   color: #172b4d;
   white-space: nowrap;
 }
 
-.text-dark {
+.penerimaan-page .text-dark {
   color: #0f172a;
 }
 
-.text-muted {
+.penerimaan-page .text-muted {
   color: #475569;
 }
 

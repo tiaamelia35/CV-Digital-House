@@ -114,13 +114,13 @@ function PenerimaanBarang() {
   };
 
   return (
-    <div className="layout-container">
+    <div className="layout-container penerimaan-page">
       {/* SIDEBAR */}
       <aside className="sidebar">
         <div>
           <div className="sidebar-brand">
             <h2>CV Digital House</h2>
-            <p>Produksi &amp; Keuangan</p>
+            <p>Desain &amp; Produksi</p>
           </div>
 
           <nav className="sidebar-menu">
@@ -132,6 +132,17 @@ function PenerimaanBarang() {
                 <rect x="3" y="14" width="7" height="7" rx="1" />
               </svg>
               <span>Dashboard</span>
+            </Link>
+
+            <Link to="/persetujuan-desain" className="menu-item">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+              </svg>
+              <span>Persetujuan Desain</span>
             </Link>
 
             <Link to="/barang" className="menu-item">
@@ -150,15 +161,6 @@ function PenerimaanBarang() {
                 <polyline points="2 12 12 17 22 12" />
               </svg>
               <span>Data Bahan</span>
-            </Link>
-
-            <Link to="/pembelian" className="menu-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="8" cy="21" r="1" />
-                <circle cx="19" cy="21" r="1" />
-                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
-              </svg>
-              <span>Pembelian</span>
             </Link>
 
             <Link to="/penerimaan-barang" className="menu-item active">

@@ -185,11 +185,24 @@ function ManajemenPesanan() {
     return "ORD-2026-" + String(nomorTerakhir + 1).padStart(4, "0");
   }
 
+  // Membuat nomor Purchase Order otomatis.
+  function nomorPOBerikutnya() {
+    const nomorTerakhir = Math.max(
+      0,
+      ...pesanan.map((item) => {
+        const angka = String(item.po || "").match(/(\d+)$/);
+        return angka ? Number(angka[1]) : 0;
+      })
+    );
+
+    return "PO-2026-" + String(nomorTerakhir + 1).padStart(4, "0");
+  }
+
   function bukaForm(item = null) {
     if (item) {
       setForm({
         pelanggan: item.pelanggan,
-        po: item.po || "",
+        po: item.po || nomorPOBerikutnya(),
         tanggal: item.tanggal,
         estimasi: item.estimasi,
         status: item.status,
@@ -209,6 +222,7 @@ function ManajemenPesanan() {
       setForm({
         ...formAwal,
         pelanggan: pelanggan.length > 0 ? pelanggan[0].id : "",
+        po: nomorPOBerikutnya(),
         produk: [{ ...formAwal.produk[0] }],
       });
 
@@ -635,29 +649,12 @@ function ManajemenPesanan() {
                   </label>
 
                   <label className="flex flex-col gap-1.5">
-                    <span className="text-xs font-semibold">ID Pelanggan *</span>
-                    <select
-                      name="pelanggan"
+                    <span className="text-xs font-semibold">ID Pelanggan</span>
+                    <input
+                      readOnly
                       value={form.pelanggan}
-                      onChange={ubahForm}
-                      required
-                      className="rounded border px-3 py-2 text-sm"
-                    >
-                      {pelanggan.length > 0 ? (
-                        pelanggan.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.id} — {item.nama}
-                          </option>
-                        ))
-                      ) : (
-                        <>
-                          <option value="PLG-001">PLG-001</option>
-                          <option value="PLG-002">PLG-002</option>
-                          <option value="PLG-003">PLG-003</option>
-                          <option value="PLG-004">PLG-004</option>
-                        </>
-                      )}
-                    </select>
+                      className="rounded border bg-gray-100 px-3 py-2 text-sm font-mono"
+                    />
                   </label>
 
                   <label className="flex flex-col gap-1.5">
@@ -667,9 +664,8 @@ function ManajemenPesanan() {
                     <input
                       name="po"
                       value={form.po}
-                      onChange={ubahForm}
-                      placeholder="Opsional, misal: PO-SA-889"
-                      className="rounded border px-3 py-2 text-sm"
+                      readOnly
+                      className="rounded border bg-gray-100 px-3 py-2 text-sm font-mono"
                     />
                   </label>
 
@@ -854,12 +850,6 @@ function ManajemenPesanan() {
                     <p className="text-xs text-gray-500">Total Jumlah Produk</p>
                     <p className="text-xl font-bold text-[#183153]">
                       {totalJumlah} Pcs
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Total Harga</p>
-                    <p className="text-xl font-bold text-[#183153]">
-                      {formatRupiah(totalHarga)}
                     </p>
                   </div>
                   <div>
