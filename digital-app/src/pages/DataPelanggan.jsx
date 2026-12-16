@@ -75,7 +75,6 @@ function DataPelanggan() {
   const [idEdit, setIdEdit] = useState(null);
   const [idHapus, setIdHapus] = useState(null);
   const [pesan, setPesan] = useState("");
-  const [kosong, setKosong] = useState(false);
 
   const hasilFilter = pelanggan.filter((item) => {
     const cocokKataKunci =
@@ -266,13 +265,6 @@ function DataPelanggan() {
                 Detail Pelanggan
               </button>
 
-              <button
-                onClick={() => setKosong(!kosong)}
-                className="px-3 py-2 border rounded bg-white text-sm"
-              >
-                State Kosong
-              </button>
-
               <Link
   to="/tambah-pelanggan"
   className="px-4 py-2 rounded bg-[#183153] text-white text-sm hover:bg-[#2864A6]"
@@ -321,7 +313,7 @@ function DataPelanggan() {
                 </span>
               </div>
 
-              {!kosong && hasilFilter.length > 0 ? (
+              {hasilFilter.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-[#EFF2F7] text-gray-600">
