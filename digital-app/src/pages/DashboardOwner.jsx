@@ -1,8 +1,10 @@
 
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 function DashboardOwner() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
 
   const activities = [
     {
@@ -54,21 +56,21 @@ function DashboardOwner() {
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
-  <a
-    href="/"
+  <Link
+    to="/dashboard-owner"
     className="flex items-center gap-3 px-3 py-3 rounded bg-[#2864A6] text-white text-sm font-medium"
   >
     <span className="material-symbols-outlined">dashboard</span>
     Dashboard
-  </a>
+  </Link>
 
-  <a
-    href="/pengguna"
+  <Link
+    to="/pengguna"
     className="flex items-center gap-3 px-3 py-3 rounded text-blue-100 hover:bg-white/10 text-sm"
   >
     <span className="material-symbols-outlined">manage_accounts</span>
     Mengelola Pengguna
-  </a>
+  </Link>
 </nav>
 
         <div className="p-4 border-t border-white/10">
@@ -126,12 +128,18 @@ function DashboardOwner() {
 
         {/* Menu mobile */}
         {menuOpen && (
-          <div className="lg:hidden bg-[#183153] text-white p-4 space-y-3">
-            <a href="#" className="block">Dashboard</a>
-            <a href="#" className="block">Mengelola Pengguna</a>
-            <a href="/" className="block">Keluar</a>
-          </div>
-        )}
+  <div className="lg:hidden bg-[#183153] text-white p-4 space-y-3">
+    <Link to="/dashboard-owner" className="block">
+      Dashboard
+    </Link>
+    <Link to="/pengguna" className="block">
+      Mengelola Pengguna
+    </Link>
+    <Link to="/" className="block">
+      Keluar
+    </Link>
+  </div>
+)}
 
         <main className="max-w-7xl mx-auto p-4 lg:p-8 space-y-6">
           {/* Breadcrumb */}
@@ -172,10 +180,15 @@ function DashboardOwner() {
                   Tambah akun baru atau atur hak akses peran.
                 </p>
               </div>
-              <button className="bg-[#16A6A1] text-white rounded px-3 py-2 text-sm font-medium flex items-center justify-center gap-2">
-                Buka Manajemen Pengguna
-                <span className="material-symbols-outlined text-lg">arrow_forward</span>
-              </button>
+              <button
+  onClick={() => navigate("/pengguna")}
+  className="bg-[#16A6A1] text-white rounded px-3 py-2 text-sm font-medium flex items-center justify-center gap-2"
+>
+  Buka Manajemen Pengguna
+  <span className="material-symbols-outlined text-lg">
+    arrow_forward
+  </span>
+</button>
             </div>
           </section>
 

@@ -26,6 +26,7 @@ function Login() {
   };
 
   
+
 const handleLogin = (e) => {
   e.preventDefault();
 
@@ -34,17 +35,20 @@ const handleLogin = (e) => {
     return;
   }
 
-  // Arahkan berdasarkan role pengguna
-  if (username.toLowerCase() === "dewi.produksi") {
-    navigate("/dashboard-desain-produksi");
-  } else if (username.toLowerCase() === "marketing") {
+  // Arahkan pengguna berdasarkan username
+  if (username.toLowerCase() === "andi.marketing") {
     navigate("/dashboard-marketing");
-  } else if (username.toLowerCase() === "andi.marketing") {
+  } else if (username.toLowerCase() === "rina.owner") {
+    navigate("/dashboard-owner");
+  } else if (username.toLowerCase() === "dewi.produksi") {
+    navigate("/dashboard-desain-produksi");
+  } else if (username.toLowerCase() === "budi.keuangan") {
     navigate("/dashboard-keuangan");
   } else {
     alert("Username tidak dikenali!");
   }
 };
+
 
 
   return (

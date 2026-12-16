@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 function ManageUsers() {
   const [users, setUsers] = useState(() => {
@@ -141,21 +142,21 @@ useEffect(() => {
         </div>
 
         <nav className="flex-1 p-4 space-y-2">
-          <a href="/" className="flex items-center gap-3 px-3 py-3 rounded text-blue-100 hover:bg-white/10 text-sm">
+          <Link to="/dashboard-owner" className="flex items-center gap-3 px-3 py-3 rounded text-blue-100 hover:bg-white/10 text-sm">
             <span className="material-symbols-outlined">dashboard</span>
             Dashboard
-          </a>
-          <a href="/pengguna" className="flex items-center gap-3 px-3 py-3 rounded bg-[#2864A6] text-white text-sm font-medium">
+          </Link>
+          <Link to="/pengguna" className="flex items-center gap-3 px-3 py-3 rounded bg-[#2864A6] text-white text-sm font-medium">
             <span className="material-symbols-outlined">manage_accounts</span>
             Mengelola Pengguna
-          </a>
+          </Link>
         </nav>
 
         <div className="p-4 border-t border-white/10">
-          <a href="/" className="flex items-center gap-3 px-3 py-2 text-blue-100 hover:bg-white/10 rounded text-sm">
+          <Link to="/" className="flex items-center gap-3 px-3 py-2 text-blue-100 hover:bg-white/10 rounded text-sm">
             <span className="material-symbols-outlined">logout</span>
             Keluar
-          </a>
+          </Link>
         </div>
       </aside>
 

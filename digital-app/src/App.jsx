@@ -6,6 +6,8 @@ import DashboardMarketing from "./pages/DashboardMarketing";
 import DataPelanggan from "./pages/DataPelanggan";
 import TambahPelanggan from "./pages/TambahPelanggan";
 import ManajemenPesanan from "./pages/ManajemenPesanan";
+import DashboardOwner from "./pages/DashboardOwner";  
+import ManageUsers from "./pages/ManageUsers";
 
 import DashboardDesainProduksi from "./pages/DashboardDesainProduksi";
 import PersetujuanDesain from "./pages/PersetujuanDesain";
@@ -15,6 +17,8 @@ import ReferensiDesain from "./pages/ReferensiDesain";
 import PemeriksaanPelanggan from "./pages/PemeriksaanPelanggan";
 import HasilPersetujuan from "./pages/HasilPersetujuan";
 import DisetujuiRevisi from "./pages/DisetujuiRevisi";
+import DataBarang from "./pages/DataBarang";
+import TambahBarang from "./pages/TambahBarang";
 
 function App() {
   return (
@@ -28,6 +32,11 @@ function App() {
         <Route path="/pelanggan" element={<DataPelanggan />} />
         <Route path="/tambah-pelanggan" element={<TambahPelanggan />} />
         <Route path="/pesanan" element={<ManajemenPesanan />} />
+        <Route path="/dashboard-owner" element={<DashboardOwner />} />
+        <Route path="/dashboard-owner" element={<DashboardOwner />} />
+        <Route path="/pengguna" element={<ManageUsers />} />
+        <Route path="/barang" element={<DataBarang />} />
+        <Route path="/barang/tambah" element={<TambahBarang />} />
 
         {/* Desain & Produksi */}
         <Route
