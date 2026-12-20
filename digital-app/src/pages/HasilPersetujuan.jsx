@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import TahapanPersetujuan from "../components/TahapanPersetujuan";
 
 const namaTahapan = [
   "Spesifikasi Pesanan",
@@ -149,9 +150,6 @@ function HasilPersetujuan() {
     <div className="min-h-screen flex bg-[#F5F7FA] text-[#0B1C30] font-['Inter']">
       <aside className="hidden lg:flex lg:w-64 flex-col bg-[#183153] text-white shrink-0">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded bg-[#16A6A1] flex items-center justify-center font-semibold">
-            DH
-          </div>
           <div>
             <p className="text-sm font-semibold">CV Digital House</p>
             <p className="text-xs text-[#D5E3FF]">Desain & Produksi</p>
@@ -200,6 +198,11 @@ function HasilPersetujuan() {
               Periksa kembali hasil pemeriksaan desain untuk pesanan berikut.
             </p>
           </div>
+
+          <TahapanPersetujuan
+            nomorPesanan={nomorPesanan}
+            tahapan={progres?.tahapan}
+          />
 
           <section className="bg-white border border-[#D3DCE8] rounded-lg p-5">
             <div className="flex flex-wrap justify-between gap-3">

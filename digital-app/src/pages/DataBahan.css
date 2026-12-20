@@ -7,7 +7,7 @@
 
 /* SIDEBAR */
 .sidebar {
-  width: 250px;
+  width: 256px;
   background-color: #172b4d;
   color: #ffffff;
   display: flex;
@@ -17,7 +17,11 @@
 }
 
 .sidebar-brand {
-  padding: 22px 24px;
+  height: 64px;
+  padding: 0 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -35,7 +39,7 @@
 }
 
 .sidebar-menu {
-  padding: 20px 14px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -45,13 +49,19 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 11px 14px;
+  padding: 10px 12px;
   border-radius: 8px;
   color: #cbd5e1;
   text-decoration: none;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   transition: all 0.2s ease;
+}
+
+.menu-item svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 .menu-item:hover {
@@ -60,7 +70,7 @@
 }
 
 .menu-item.active {
-  background-color: #2f70af;
+  background-color: #2864a6;
   color: #ffffff;
   font-weight: 600;
 }

@@ -7,6 +7,7 @@ import TambahPelanggan from "./pages/TambahPelanggan";
 import ManajemenPesanan from "./pages/ManajemenPesanan";
 import DashboardOwner from "./pages/DashboardOwner";
 import ManageUsers from "./pages/ManageUsers";
+import AddUser from "./pages/AddUser";
 
 import DashboardDesainProduksi from "./pages/DashboardDesainProduksi";
 import PersetujuanDesain from "./pages/PersetujuanDesain";
@@ -37,6 +38,7 @@ function App() {
         <Route path="/pesanan" element={<ManajemenPesanan />} />
         <Route path="/dashboard-owner" element={<DashboardOwner />} />
         <Route path="/pengguna" element={<ManageUsers />} />
+        <Route path="/pengguna/tambah" element={<AddUser />} />
         <Route path="/barang" element={<DataBarang />} />
         <Route path="/barang/tambah" element={<TambahBarang />} />
 

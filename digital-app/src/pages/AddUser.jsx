@@ -93,9 +93,6 @@ const nextId = `USR-${String(nextNumber).padStart(3, "0")}`;
       {/* Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col bg-[#183153] text-white shrink-0">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded bg-[#16A6A1] flex items-center justify-center font-bold">
-            DH
-          </div>
           <div>
             <p className="font-semibold text-sm">CV Digital House</p>
             <p className="text-xs text-blue-100">Panel Owner</p>

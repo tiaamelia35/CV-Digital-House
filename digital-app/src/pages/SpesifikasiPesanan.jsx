@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import TahapanPersetujuan from "../components/TahapanPersetujuan";
 
 const namaTahapan = [
   "Spesifikasi Pesanan",
@@ -222,13 +223,11 @@ function SpesifikasiPesanan() {
 
     const progresPesanan = dataProgres[index];
 
-    if (progresPesanan.tahapAktif !== 1) {
-      alert("Pesanan ini sudah melewati tahap spesifikasi.");
-      return;
-    }
-
     progresPesanan.tahapan[0].status = "Selesai";
     progresPesanan.tahapan[1].status = "Sedang Berjalan";
+    progresPesanan.tahapan[2].status = "Belum Dimulai";
+    progresPesanan.tahapan[3].status = "Belum Dimulai";
+    progresPesanan.tahapan[4].status = "Belum Diputuskan";
     progresPesanan.tahapAktif = 2;
     progresPesanan.status = "Sedang Berjalan";
 
@@ -253,9 +252,6 @@ function SpesifikasiPesanan() {
       {/* SIDEBAR */}
       <aside className="fixed left-0 top-0 z-20 hidden h-screen w-64 flex-col bg-[#183153] text-white lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded bg-[#16A6A1] font-semibold">
-            DH
-          </div>
 
           <div>
             <p className="text-sm font-semibold">CV Digital House</p>
@@ -417,86 +413,10 @@ function SpesifikasiPesanan() {
           </section>
 
           {/* PROGRESS LIMA TAHAP */}
-          <section className="rounded-lg border border-[#D3DCE8] bg-white p-5 shadow-sm">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="font-semibold text-[#183153]">
-                  Tahapan Persetujuan Desain
-                </h3>
-                <p className="mt-1 text-xs text-[#68788F]">
-                  Proses pemeriksaan desain dari awal hingga keputusan akhir.
-                </p>
-              </div>
-
-              <span className="rounded-full bg-[#E6F6F5] px-3 py-1.5 text-xs font-semibold text-[#119B96]">
-                Tahap 1 dari 5
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {namaTahapan.map((tahap, index) => {
-                const statusTahap =
-                  progresDipilih?.tahapan?.[index]?.status ||
-                  (index === 4 ? "Belum Diputuskan" : "Belum Dimulai");
-
-                const selesai = statusTahap === "Selesai";
-                const berjalan = statusTahap === "Sedang Berjalan";
-
-                return (
-                  <div
-                    key={tahap}
-                    className={`rounded-lg border p-4 ${
-                      berjalan
-                        ? "border-[#16A6A1] bg-[#EAF8F7]"
-                        : selesai
-                        ? "border-emerald-200 bg-emerald-50"
-                        : "border-[#D3DCE8] bg-white"
-                    }`}
-                  >
-                    <div className="mb-3 flex items-center justify-between">
-                      <div
-                        className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold ${
-                          berjalan
-                            ? "bg-[#16A6A1] text-white"
-                            : selesai
-                            ? "bg-emerald-500 text-white"
-                            : "bg-[#F1F4F8] text-[#68788F]"
-                        }`}
-                      >
-                        {selesai ? (
-                          <span className="material-symbols-outlined text-lg">
-                            check
-                          </span>
-                        ) : (
-                          index + 1
-                        )}
-                      </div>
-
-                      {berjalan && (
-                        <span className="h-2 w-2 rounded-full bg-[#16A6A1]" />
-                      )}
-                    </div>
-
-                    <p className="min-h-10 text-xs font-semibold leading-relaxed text-[#183153]">
-                      {tahap}
-                    </p>
-
-                    <p
-                      className={`mt-2 text-[10px] font-semibold ${
-                        berjalan
-                          ? "text-[#119B96]"
-                          : selesai
-                          ? "text-emerald-600"
-                          : "text-[#68788F]"
-                      }`}
-                    >
-                      {statusTahap}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <TahapanPersetujuan
+            nomorPesanan={nomorDipilih}
+            tahapan={progresDipilih?.tahapan}
+          />
 
           {/* KONTEN PESANAN */}
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
@@ -816,12 +736,9 @@ function SpesifikasiPesanan() {
 
                     <button
                       onClick={lanjutKeReferensiDesain}
-                      disabled={progresDipilih?.tahapAktif !== 1}
-                      className="flex items-center gap-2 rounded bg-[#183153] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2864A6] disabled:cursor-not-allowed disabled:bg-slate-400"
+                      className="flex items-center gap-2 rounded bg-[#183153] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2864A6]"
                     >
-                      {progresDipilih?.tahapAktif !== 1
-                        ? "Tahap Spesifikasi Selesai"
-                        : "Lanjut ke Referensi Desain"}
+                      Lanjut ke Tahap 2
 
                       <span className="material-symbols-outlined text-lg">
                         arrow_forward

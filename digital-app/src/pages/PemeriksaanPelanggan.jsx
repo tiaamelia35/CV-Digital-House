@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import TahapanPersetujuan from "../components/TahapanPersetujuan";
 
 const namaTahapan = [
   "Spesifikasi Pesanan",
@@ -55,6 +56,54 @@ function formatTanggal(tanggal) {
   });
 }
 
+function normalisasiIdPersetujuan(data) {
+  const tahunSekarang = new Date().getFullYear();
+  const idAda = data
+    .map((item) => item.idPersetujuanDesain || item.idPersetujuan)
+    .filter(Boolean);
+
+  const idDenganTahun = idAda
+    .map((id) => String(id).match(/^DSN-(\d{4})-(\d+)$/))
+    .filter(Boolean);
+
+  const tahun =
+    idDenganTahun.length > 0
+      ? Number(idDenganTahun[idDenganTahun.length - 1][1])
+      : tahunSekarang;
+
+  let nomorTerakhir = idDenganTahun
+    .filter((match) => Number(match[1]) === tahun)
+    .reduce((maksimum, match) => Math.max(maksimum, Number(match[2])), 0);
+
+  return data.map((item) => {
+    let id = item.idPersetujuanDesain || item.idPersetujuan;
+
+    if (!id) {
+      nomorTerakhir += 1;
+      id = `DSN-${tahun}-${String(nomorTerakhir).padStart(3, "0")}`;
+    }
+
+    return {
+      ...item,
+      idPersetujuanDesain: id,
+      idPersetujuan: id,
+    };
+  });
+}
+
+function buatIdPersetujuanBaru(data) {
+  const tahun = new Date().getFullYear();
+  const nomorTerbesar = data
+    .map((item) => {
+      const id = item.idPersetujuanDesain || item.idPersetujuan;
+      const cocok = String(id || "").match(/^DSN-(\d{4})-(\d+)$/);
+      return cocok && Number(cocok[1]) === tahun ? Number(cocok[2]) : 0;
+    })
+    .reduce((maksimum, nomor) => Math.max(maksimum, nomor), 0);
+
+  return `DSN-${tahun}-${String(nomorTerbesar + 1).padStart(3, "0")}`;
+}
+
 function buatProgresAwal(nomor) {
   return {
     nomorPesanan: nomor,
@@ -92,13 +141,31 @@ function PemeriksaanPelanggan() {
     // Data contoh hanya dibuat jika belum ada data persetujuan.
     if (localStorage.getItem("dataPersetujuanDesain") === null) {
       data = dataContoh;
-      simpanData("dataPersetujuanDesain", data);
     }
 
-    setDaftarPersetujuan(data);
+    data = normalisasiIdPersetujuan(data);
 
-    const terpilih =
-      data.find((item) => item.nomorPesanan === nomorDariURL) || data[0];
+    let terpilih = nomorDariURL
+      ? data.find((item) => item.nomorPesanan === nomorDariURL)
+      : data[0];
+
+    if (nomorDariURL && !terpilih) {
+      terpilih = {
+        idPersetujuanDesain: buatIdPersetujuanBaru(data),
+        idPersetujuan: buatIdPersetujuanBaru(data),
+        nomorPesanan: nomorDariURL,
+        idPengguna: "USR-003",
+        fileDesain: "",
+        tanggalDesain: "",
+        versiDesain: "",
+        statusPersetujuan: "Menunggu Persetujuan",
+        catatan: "",
+      };
+      data = [...data, terpilih];
+    }
+
+    simpanData("dataPersetujuanDesain", data);
+    setDaftarPersetujuan(data);
 
     if (terpilih) {
       setDataTerpilih(terpilih);
@@ -197,17 +264,7 @@ function PemeriksaanPelanggan() {
     progres.tahapan[1].status = "Selesai";
     progres.tahapan[2].status = "Selesai";
 
-    if (form.statusPersetujuan === "Menunggu Persetujuan") {
-      progres.tahapan[3].status = "Sedang Berjalan";
-      progres.tahapan[4].status = "Belum Diputuskan";
-      progres.tahapAktif = 4;
-      progres.status = "Sedang Berjalan";
-    } else if (form.statusPersetujuan === "Disetujui") {
-      progres.tahapan[3].status = "Selesai";
-      progres.tahapan[4].status = "Selesai";
-      progres.tahapAktif = 5;
-      progres.status = "Disetujui";
-    } else {
+    if (form.statusPersetujuan === "Perlu Revisi") {
       // Jika perlu revisi, proses kembali ke Tahap 2.
       progres.tahapan[1].status = "Sedang Berjalan";
       progres.tahapan[2].status = "Belum Dimulai";
@@ -215,6 +272,14 @@ function PemeriksaanPelanggan() {
       progres.tahapan[4].status = "Perlu Revisi";
       progres.tahapAktif = 2;
       progres.status = "Perlu Revisi";
+    } else {
+      // Tahap 3 selalu dilanjutkan ke Tahap 4 terlebih dahulu.
+      // Tahap 5 hanya dibuka setelah Tahap 4 dilanjutkan.
+      progres.tahapan[2].status = "Selesai";
+      progres.tahapan[3].status = "Sedang Berjalan";
+      progres.tahapan[4].status = "Belum Diputuskan";
+      progres.tahapAktif = 4;
+      progres.status = "Sedang Berjalan";
     }
 
     simpanData("progresPersetujuanDesain", dataProgres);
@@ -268,6 +333,37 @@ function PemeriksaanPelanggan() {
   const kembaliKeReferensi = () => {
     if (!dataTerpilih) return;
 
+    const dataProgres = ambilData("progresPersetujuanDesain");
+    const index = dataProgres.findIndex(
+      (item) => item.nomorPesanan === dataTerpilih.nomorPesanan
+    );
+
+    let progres;
+    if (index === -1) {
+      progres = buatProgresAwal(dataTerpilih.nomorPesanan);
+      dataProgres.push(progres);
+    } else {
+      progres = dataProgres[index];
+    }
+
+    progres.tahapAktif = 2;
+    progres.status = "Sedang Berjalan";
+
+    if (Array.isArray(progres.tahapan)) {
+      if (progres.tahapan[0]) progres.tahapan[0].status = "Selesai";
+      if (progres.tahapan[1]) progres.tahapan[1].status = "Sedang Berjalan";
+      if (progres.tahapan[2]) progres.tahapan[2].status = "Belum Dimulai";
+      if (progres.tahapan[3]) progres.tahapan[3].status = "Belum Dimulai";
+      if (progres.tahapan[4]) progres.tahapan[4].status = "Belum Diputuskan";
+    }
+
+    if (index === -1) {
+      dataProgres[dataProgres.length - 1] = progres;
+    } else {
+      dataProgres[index] = progres;
+    }
+    simpanData("progresPersetujuanDesain", dataProgres);
+
     navigate(
       `/referensi-desain?pesanan=${encodeURIComponent(
         dataTerpilih.nomorPesanan
@@ -304,9 +400,6 @@ function PemeriksaanPelanggan() {
       {/* Sidebar */}
       <aside className="hidden lg:flex lg:w-64 flex-col bg-[#183153] text-white shrink-0 min-h-screen">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded bg-[#16A6A1] flex items-center justify-center font-semibold">
-            DH
-          </div>
           <div>
             <p className="text-sm font-semibold">CV Digital House</p>
             <p className="text-xs text-[#D5E3FF]">Desain & Produksi</p>
@@ -431,32 +524,9 @@ function PemeriksaanPelanggan() {
           </div>
 
           {/* Alur 5 Tahap */}
-          <section className="bg-white rounded-md border border-[#D3DCE8] shadow-sm p-6">
-            <p className="text-xs font-medium text-[#38485D] mb-3">
-              Alur Persetujuan Desain Produksi
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2 items-center">
-              {namaTahapan.map((nama, index) => {
-                let warna = "bg-[#E5EAF2] text-[#38485D]";
-
-                if (index < 2) {
-                  warna = "bg-[#DCFCE7] text-[#003916]";
-                } else if (index === 2) {
-                  warna = "bg-[#FEF3C7] text-[#4D2600]";
-                }
-
-                return (
-                  <div
-                    key={nama}
-                    className={`p-2.5 rounded text-xs font-semibold text-center ${warna}`}
-                  >
-                    {index + 1}. {nama}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <TahapanPersetujuan
+            nomorPesanan={nomorDariURL || dataTerpilih?.nomorPesanan}
+          />
 
           {/* Daftar Persetujuan */}
           <section className="bg-white rounded-md border border-[#D3DCE8] shadow-sm overflow-hidden">

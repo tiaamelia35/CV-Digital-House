@@ -7,16 +7,20 @@ function TambahBarang() {
 
   const [form, setForm] = useState({
     nama: "",
-    kelompok: "Kemasan",
+    kelompok: "",
     ukuran: "",
     warna: "",
-    stok: "100",
-    satuan: "Pcs",
-    hargaSatuan: "18000",
-    hargaJual: "28000",
+    stok: "",
+    satuan: "",
+    hargaSatuan: "",
+    hargaJual: "",
   });
 
   const [berhasil, setBerhasil] = useState(false);
+  const [dropdownKelompokTerbuka, setDropdownKelompokTerbuka] =
+    useState(false);
+  const [dropdownSatuanTerbuka, setDropdownSatuanTerbuka] =
+    useState(false);
 
   const margin = Number(form.hargaJual || 0) - Number(form.hargaSatuan || 0);
 
@@ -27,6 +31,11 @@ function TambahBarang() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!form.kelompok) {
+      alert("Silakan pilih kelompok barang.");
+      return;
+    }
 
     const dataLama = JSON.parse(
       localStorage.getItem("digitalHouseBarang") || "null"
@@ -83,9 +92,6 @@ function TambahBarang() {
       {/* Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col bg-[#183153] text-white shrink-0">
         <div className="h-16 px-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded bg-[#16A6A1] flex items-center justify-center font-bold">
-            DH
-          </div>
           <div>
             <p className="font-semibold text-sm">CV Digital House</p>
             <p className="text-xs text-blue-200">Desain & Produksi</p>
@@ -205,15 +211,45 @@ function TambahBarang() {
                   <input name="nama" value={form.nama} onChange={handleChange} required placeholder="Contoh: Box Kemasan Kraft L" className="rounded border border-[#D3DCE8] px-3 py-2 text-sm focus:ring-2 focus:ring-[#2864A6] outline-none" />
                 </label>
 
-                <label className="flex flex-col gap-1.5">
+                <div className="relative flex flex-col gap-1.5">
                   <span className="text-xs font-semibold">Kelompok Barang *</span>
-                  <select name="kelompok" value={form.kelompok} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm">
-                    <option>Kemasan</option>
-                    <option>Cetak Offset</option>
-                    <option>Large Format</option>
-                    <option>Merchandise</option>
-                  </select>
-                </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDropdownKelompokTerbuka((terbuka) => !terbuka)
+                    }
+                    className="flex items-center justify-between rounded border border-[#2864A6] bg-white px-3 py-2 text-left text-sm"
+                  >
+                    <span className={form.kelompok ? "text-black" : "text-[#98A2B3]"}>
+                      {form.kelompok || "Pilih kelompok barang"}
+                    </span>
+                    <span className="material-symbols-outlined text-lg text-black">
+                      expand_more
+                    </span>
+                  </button>
+                  {dropdownKelompokTerbuka && (
+                    <div className="absolute left-0 right-0 top-[58px] z-50 overflow-hidden rounded border border-[#183153] bg-white shadow-lg">
+                      {["Kemasan", "Cetak Offset", "Large Format", "Merchandise"].map(
+                        (kelompok) => (
+                          <button
+                            type="button"
+                            key={kelompok}
+                            onClick={() => {
+                              setForm((sebelumnya) => ({
+                                ...sebelumnya,
+                                kelompok,
+                              }));
+                              setDropdownKelompokTerbuka(false);
+                            }}
+                            className="block w-full bg-white px-3 py-2 text-left text-sm text-black hover:bg-[#EFF2F7]"
+                          >
+                            {kelompok}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -239,18 +275,46 @@ function TambahBarang() {
 
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-semibold">Stok Barang *</span>
-                  <input type="number" min="0" name="stok" value={form.stok} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm" />
+                  <input type="number" min="0" name="stok" value={form.stok} onChange={handleChange} required placeholder="Contoh: 100" className="rounded border border-[#D3DCE8] px-3 py-2 text-sm placeholder:text-gray-400" />
                 </label>
 
-                <label className="flex flex-col gap-1.5">
+                <div className="relative flex flex-col gap-1.5">
                   <span className="text-xs font-semibold">Satuan</span>
-                  <select name="satuan" value={form.satuan} onChange={handleChange} className="rounded border border-[#D3DCE8] px-3 py-2 text-sm">
-                    <option>Pcs</option>
-                    <option>Rim</option>
-                    <option>Lembar</option>
-                    <option>Meter</option>
-                  </select>
-                </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDropdownSatuanTerbuka((terbuka) => !terbuka)
+                    }
+                    className="flex items-center justify-between rounded border border-[#2864A6] bg-white px-3 py-2 text-left text-sm"
+                  >
+                    <span className={form.satuan ? "text-black" : "text-[#98A2B3]"}>
+                      {form.satuan || "Pilih satuan"}
+                    </span>
+                    <span className="material-symbols-outlined text-lg text-black">
+                      expand_more
+                    </span>
+                  </button>
+                  {dropdownSatuanTerbuka && (
+                    <div className="absolute left-0 right-0 top-[58px] z-50 overflow-hidden rounded border border-[#183153] bg-white shadow-lg">
+                      {["Pcs", "Rim", "Lembar", "Meter"].map((satuan) => (
+                        <button
+                          type="button"
+                          key={satuan}
+                          onClick={() => {
+                            setForm((sebelumnya) => ({
+                              ...sebelumnya,
+                              satuan,
+                            }));
+                            setDropdownSatuanTerbuka(false);
+                          }}
+                          className="block w-full bg-white px-3 py-2 text-left text-sm text-black hover:bg-[#EFF2F7]"
+                        >
+                          {satuan}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </section>
 
@@ -266,12 +330,12 @@ function TambahBarang() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-semibold">Harga Satuan / Modal (Rp) *</span>
-                  <input type="number" min="0" name="hargaSatuan" value={form.hargaSatuan} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm" />
+                  <input type="number" min="0" name="hargaSatuan" value={form.hargaSatuan} onChange={handleChange} required placeholder="Contoh: 18000" className="rounded border border-[#D3DCE8] px-3 py-2 text-sm placeholder:text-gray-400" />
                 </label>
 
                 <label className="flex flex-col gap-1.5">
                   <span className="text-xs font-semibold">Harga Jual (Rp) *</span>
-                  <input type="number" min="0" name="hargaJual" value={form.hargaJual} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm" />
+                  <input type="number" min="0" name="hargaJual" value={form.hargaJual} onChange={handleChange} required placeholder="Contoh: 28000" className="rounded border border-[#D3DCE8] px-3 py-2 text-sm placeholder:text-gray-400" />
                 </label>
 
                 <div className="rounded border border-[#D3DCE8] bg-[#EFF2F7] px-4 py-2">

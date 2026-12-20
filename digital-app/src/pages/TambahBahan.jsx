@@ -1,9 +1,11 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import "./DataBahan.css";
 
 function TambahBahan() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get("id");
 
   const getSavedBahan = () => {
     const saved = localStorage.getItem("dataBahanList");
@@ -30,18 +32,23 @@ function TambahBahan() {
     ];
   };
 
-  const [existingList] = useState(getSavedBahan);
+  const [existingList, setExistingList] = useState(getSavedBahan);
+  const bahanEdit = editId
+    ? existingList.find((item) => item.id === editId)
+    : null;
 
-  const nextId = `BHN-${String(existingList.length + 1).padStart(3, "0")}`;
+  const nextId =
+    bahanEdit?.id ||
+    `BHN-${String(existingList.length + 1).padStart(3, "0")}`;
 
   const [formData, setFormData] = useState({
-    id: nextId,
-    nama: "",
-    jenis: "Kertas Cetak",
-    warna: "",
-    satuan: "Rim",
-    harga: "350000",
-    stok: "25",
+    id: bahanEdit?.id || nextId,
+    nama: bahanEdit?.nama || "",
+    jenis: bahanEdit?.jenis || "Kertas Cetak",
+    warna: bahanEdit?.warna === "-" ? "" : bahanEdit?.warna || "",
+    satuan: bahanEdit?.satuan || "Rim",
+    harga: bahanEdit ? String(bahanEdit.harga) : "350000",
+    stok: bahanEdit ? String(bahanEdit.stok) : "25",
   });
 
   const handleChange = (e) => {
@@ -57,7 +64,7 @@ function TambahBahan() {
       return;
     }
 
-    const bahanBaru = {
+    const bahanDisimpan = {
       id: formData.id,
       nama: formData.nama.trim(),
       jenis: formData.jenis,
@@ -67,7 +74,12 @@ function TambahBahan() {
       harga: Number(formData.harga) || 0,
     };
 
-    const updatedList = [...existingList, bahanBaru];
+    const updatedList = editId
+      ? existingList.map((item) =>
+          item.id === editId ? bahanDisimpan : item
+        )
+      : [...existingList, bahanDisimpan];
+    setExistingList(updatedList);
     localStorage.setItem("dataBahanList", JSON.stringify(updatedList));
 
     navigate("/bahan");
@@ -166,7 +178,9 @@ function TambahBahan() {
                 <polyline points="12 19 5 12 12 5" />
               </svg>
             </button>
-            <h1 className="page-title">Tambah Bahan Baru</h1>
+            <h1 className="page-title">
+              {editId ? "Ubah Data Bahan" : "Tambah Bahan Baru"}
+            </h1>
           </div>
 
           <div className="user-profile">
@@ -352,7 +366,7 @@ function TambahBahan() {
                 Batal
               </button>
               <button type="submit" className="btn-primary">
-                Simpan Bahan
+                {editId ? "Simpan Perubahan" : "Simpan Bahan"}
               </button>
             </div>
           </form>

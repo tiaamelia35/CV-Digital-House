@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams, Link } from "react-router-dom";
+import TahapanPersetujuan from "../components/TahapanPersetujuan";
 
 // Nama seluruh tahapan
 const namaTahapan = [
@@ -56,11 +57,33 @@ function ReferensiDesain() {
     setDataProgres(progresPesanan || null);
   }, [nomorPesanan]);
 
-  // Kembali ke tahap 1 tanpa mengubah progres
+  // Kembali ke tahap 1 dengan memperbarui progres aktif.
   const kembaliKeSpesifikasi = () => {
     if (!nomorPesanan) {
       navigate("/persetujuan-desain");
       return;
+    }
+
+    const data = ambilProgres();
+    const index = data.findIndex(
+      (item) => item.nomorPesanan === nomorPesanan
+    );
+
+    if (index !== -1) {
+      const progres = data[index];
+      progres.tahapAktif = 1;
+      progres.status = "Sedang Berjalan";
+
+      if (Array.isArray(progres.tahapan)) {
+        progres.tahapan[0].status = "Sedang Berjalan";
+        if (progres.tahapan[1]) progres.tahapan[1].status = "Belum Dimulai";
+        if (progres.tahapan[2]) progres.tahapan[2].status = "Belum Dimulai";
+        if (progres.tahapan[3]) progres.tahapan[3].status = "Belum Dimulai";
+        if (progres.tahapan[4]) progres.tahapan[4].status = "Belum Diputuskan";
+      }
+
+      data[index] = progres;
+      simpanProgres(data);
     }
 
     navigate(
@@ -338,77 +361,10 @@ function ReferensiDesain() {
           </section>
 
           {/* STEPPER TAHAPAN */}
-          <section className="rounded-lg border border-[#D3DCE8] bg-white p-5 shadow-sm">
-
-            <div className="mb-5">
-              <h3 className="font-semibold text-[#183153]">
-                Tahapan Persetujuan Desain
-              </h3>
-
-              <p className="mt-1 text-sm text-[#68788F]">
-                Proses pemeriksaan desain dari awal hingga keputusan akhir.
-              </p>
-            </div>
-
-            <div className="mb-4">
-              <p className="text-xs font-semibold text-[#16A6A1]">
-                Tahap 2 dari 5
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-
-              {namaTahapan.map((nama, index) => {
-                const status = ambilStatusTahap(index);
-                const tahapSelesai = status === "Selesai";
-                const tahapAktif =
-                  dataProgres?.tahapAktif === index + 1;
-
-                return (
-                  <div
-                    key={nama}
-                    className={`rounded-lg border p-4 ${
-                      tahapAktif
-                        ? "border-[#16A6A1] bg-[#F0FAF9]"
-                        : tahapSelesai
-                        ? "border-[#D3DCE8] bg-[#F8FAFC]"
-                        : "border-[#D3DCE8] bg-white"
-                    }`}
-                  >
-
-                    <div
-                      className={`mb-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold ${
-                        tahapSelesai
-                          ? "bg-green-100 text-green-700"
-                          : tahapAktif
-                          ? "bg-[#16A6A1] text-white"
-                          : "bg-[#EEF2F7] text-[#68788F]"
-                      }`}
-                    >
-                      {tahapSelesai ? (
-                        <span className="material-symbols-outlined text-xl">
-                          check
-                        </span>
-                      ) : (
-                        index + 1
-                      )}
-                    </div>
-
-                    <p className="text-sm font-semibold leading-snug text-[#183153]">
-                      {nama}
-                    </p>
-
-                    <p className={`mt-2 text-xs font-medium ${warnaStatus(status)}`}>
-                      {status}
-                    </p>
-
-                  </div>
-                );
-              })}
-
-            </div>
-
-          </section>
+          <TahapanPersetujuan
+            nomorPesanan={nomorPesanan}
+            tahapan={dataProgres?.tahapan}
+          />
 
           {/* INFORMASI PESANAN */}
           <section className="rounded-lg border border-[#D3DCE8] bg-white p-5 shadow-sm">
