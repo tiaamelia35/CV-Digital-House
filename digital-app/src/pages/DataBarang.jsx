@@ -54,13 +54,25 @@ function DataBarang() {
   const [editId, setEditId] = useState(null);
   const [hapusId, setHapusId] = useState(null);
   const [form, setForm] = useState(formKosong);
+  const [dropdownKelompokTerbuka, setDropdownKelompokTerbuka] =
+    useState(false);
 
   useEffect(() => {
     localStorage.setItem("digitalHouseBarang", JSON.stringify(barang));
   }, [barang]);
 
+  const kelompokStandar = [
+    "Kemasan",
+    "Cetak Offset",
+    "Large Format",
+    "Merchandise",
+  ];
+
   const kelompokBarang = [
-    ...new Set(barang.map((item) => item.kelompok)),
+    ...new Set([
+      ...kelompokStandar,
+      ...barang.map((item) => item.kelompok).filter(Boolean),
+    ]),
   ];
 
   const barangTampil = barang.filter((item) => {
@@ -103,6 +115,11 @@ function DataBarang() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    if (!form.kelompok) {
+      alert("Silakan pilih kelompok barang.");
+      return;
+    }
 
     if (editId) {
       setBarang(
@@ -155,46 +172,42 @@ function DataBarang() {
   return (
     <div className="min-h-screen flex bg-[#F5F7FA] text-[#0B1C30] font-['Inter']">
       {/* Sidebar */}
-      <aside className="hidden lg:flex w-64 flex-col bg-[#183153] text-white shrink-0 min-h-screen">
-        <div className="h-16 px-6 flex items-center gap-3 border-b border-white/10">
-          <div className="w-9 h-9 rounded bg-[#16A6A1] flex items-center justify-center font-bold">
-            DH
-          </div>
+      <aside className="hidden w-64 shrink-0 flex-col bg-[#183153] text-white lg:flex">
+        <div className="flex h-16 items-center gap-3 border-b border-white/10 px-6">
           <div>
             <p className="font-semibold text-sm">CV Digital House</p>
             <p className="text-xs text-blue-200">Desain & Produksi</p>
           </div>
         </div>
 
-        <nav className="flex-1 p-4 flex flex-col gap-1.5">
-          <Link to="/dashboard-desain-produksi" className="flex items-center gap-3 px-3 py-2.5 rounded text-blue-100 hover:bg-white/10">
-            <span className="material-symbols-outlined">dashboard</span>
-            Dashboard
-          </Link>
-
-          <Link to="/persetujuan-desain" className="flex items-center gap-3 px-3 py-2.5 rounded text-blue-100 hover:bg-white/10">
-            <span className="material-symbols-outlined">palette</span>
-            Persetujuan Desain
-          </Link>
-
-          <Link to="/barang" className="flex items-center gap-3 px-3 py-2.5 rounded bg-[#2864A6] text-white">
-            <span className="material-symbols-outlined">inventory_2</span>
-            Data Barang
-          </Link>
-
-          <Link to="/bahan" className="flex items-center gap-3 px-3 py-2.5 rounded text-blue-100 hover:bg-white/10">
-            <span className="material-symbols-outlined">layers</span>
-            Data Bahan
-          </Link>
-
-          <Link to="/penerimaan-barang" className="flex items-center gap-3 px-3 py-2.5 rounded text-blue-100 hover:bg-white/10">
-            <span className="material-symbols-outlined">local_shipping</span>
-            Penerimaan Barang
-          </Link>
+        <nav className="flex-1 space-y-1.5 p-4">
+          {[
+            ["dashboard", "Dashboard", "/dashboard-desain-produksi", false],
+            ["palette", "Persetujuan Desain", "/persetujuan-desain", false],
+            ["inventory_2", "Data Barang", "/barang", true],
+            ["layers", "Data Bahan", "/bahan", false],
+            ["local_shipping", "Penerimaan Barang", "/penerimaan-barang", false],
+          ].map(([icon, label, to, active]) => (
+            <Link
+              key={label}
+              to={to}
+              className={`flex items-center gap-3 rounded px-3 py-2.5 text-sm font-medium ${
+                active
+                  ? "bg-[#2864A6] text-white"
+                  : "text-[#D5E3FF] hover:bg-white/10"
+              }`}
+            >
+              <span className="material-symbols-outlined text-xl">{icon}</span>
+              {label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
-          <Link to="/" className="flex items-center gap-3 px-3 py-2 rounded text-blue-100 hover:bg-white/10 text-sm">
+        <div className="border-t border-white/10 p-4">
+          <Link
+            to="/"
+            className="flex items-center gap-3 rounded px-3 py-2 text-sm text-[#D5E3FF] hover:bg-white/10"
+          >
             <span className="material-symbols-outlined">logout</span>
             Keluar
           </Link>
@@ -372,15 +385,43 @@ function DataBarang() {
                 <input name="nama" value={form.nama} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm" />
               </label>
 
-              <label className="flex flex-col gap-1">
+              <div className="relative flex flex-col gap-1">
                 <span className="text-sm font-medium">Kelompok Barang *</span>
-                <select name="kelompok" value={form.kelompok} onChange={handleChange} required className="rounded border border-[#D3DCE8] px-3 py-2 text-sm">
-                  <option value="">Pilih Kelompok</option>
-                  <option>Kemasan</option>
-                  <option>Cetak Offset</option>
-                  <option>Large Format</option>
-                </select>
-              </label>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setDropdownKelompokTerbuka((terbuka) => !terbuka)
+                  }
+                  className="flex items-center justify-between rounded border border-[#183153] bg-white px-3 py-2 text-left text-sm text-black"
+                >
+                  <span className={form.kelompok ? "text-black" : "text-gray-400"}>
+                    {form.kelompok || "Pilih Kelompok"}
+                  </span>
+                  <span className="material-symbols-outlined text-lg text-black">
+                    expand_more
+                  </span>
+                </button>
+                {dropdownKelompokTerbuka && (
+                  <div className="absolute left-0 right-0 top-[68px] z-50 overflow-hidden rounded border border-[#183153] bg-white shadow-lg">
+                    {kelompokStandar.map((kelompok) => (
+                      <button
+                        type="button"
+                        key={kelompok}
+                        onClick={() => {
+                          setForm((sebelumnya) => ({
+                            ...sebelumnya,
+                            kelompok,
+                          }));
+                          setDropdownKelompokTerbuka(false);
+                        }}
+                        className="block w-full px-3 py-2 text-left text-sm text-black hover:bg-[#EFF2F7]"
+                      >
+                        {kelompok}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <label className="flex flex-col gap-1">
                 <span className="text-sm font-medium">Ukuran</span>
@@ -399,12 +440,22 @@ function DataBarang() {
                 </label>
                 <label className="flex flex-col gap-1">
                   <span className="text-sm font-medium">Satuan</span>
-                  <select name="satuan" value={form.satuan} onChange={handleChange} className="w-full rounded border border-[#D3DCE8] px-3 py-2 text-sm">
-                    <option>Pcs</option>
-                    <option>Rim</option>
-                    <option>Lembar</option>
-                    <option>Roll</option>
-                    <option>Unit</option>
+                  <select
+                    name="satuan"
+                    value={form.satuan}
+                    onChange={handleChange}
+                    style={{ colorScheme: "light" }}
+                    className="w-full rounded border border-[#183153] bg-white px-3 py-2 text-sm text-black"
+                  >
+                    {["Pcs", "Rim", "Lembar", "Roll", "Unit"].map((satuan) => (
+                      <option
+                        key={satuan}
+                        value={satuan}
+                        className="bg-white text-black"
+                      >
+                        {satuan}
+                      </option>
+                    ))}
                   </select>
                 </label>
               </div>

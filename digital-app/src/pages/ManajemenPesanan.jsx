@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const pesananAwal = [
   {
@@ -60,16 +60,16 @@ const produkTersedia = [
 const formAwal = {
   pelanggan: "PLG-001",
   po: "",
-  tanggal: "2026-12-14",
-  estimasi: "2026-12-21",
+  tanggal: "",
+  estimasi: "",
   status: "Baru",
-  produk: [{ barang: produkTersedia[0], jumlah: 500, harga: 25000 }],
-  jenis: "Kemasan Box Makanan",
-  bahan: "Karton Duplex 310gsm + Laminasi Doff",
-  ukuran: "20 x 15 x 8 cm",
-  warna: "Navy & Emas (CMYK + Spot)",
-  logo: "Emboss logo PT Sinar Abadi di tutup atas",
-  desain: "Desain baru sesuai referensi brand guideline",
+  produk: [{ barang: "", jumlah: "", harga: "" }],
+  jenis: "",
+  bahan: "",
+  ukuran: "",
+  warna: "",
+  logo: "",
+  desain: "",
   catatan: "",
 };
 
@@ -88,6 +88,7 @@ function formatTanggal(tanggal) {
 }
 
 function ManajemenPesanan() {
+  const navigate = useNavigate();
   // Mengambil data pesanan tanpa menghilangkan data awal.
   const [pesanan, setPesanan] = useState(() => {
     const tersimpan = localStorage.getItem("dataPesanan");
@@ -140,6 +141,7 @@ function ManajemenPesanan() {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterTanggal, setFilterTanggal] = useState("");
   const [pesan, setPesan] = useState("");
+  const [tampilRiwayatPembayaran, setTampilRiwayatPembayaran] = useState(false);
 
   const totalJumlah = form.produk.reduce(
     (total, item) => total + Number(item.jumlah || 0),
@@ -257,7 +259,7 @@ function ManajemenPesanan() {
       ...form,
       produk: [
         ...form.produk,
-        { barang: produkTersedia[0], jumlah: 1, harga: 0 },
+        { barang: "", jumlah: "", harga: "" },
       ],
     });
   }
@@ -745,10 +747,19 @@ function ManajemenPesanan() {
                               onChange={(e) =>
                                 ubahProduk(index, "barang", e.target.value)
                               }
-                              className="w-full rounded border px-2 py-2 text-sm"
+                              className={`w-full rounded border px-2 py-2 text-sm ${
+                                item.barang ? "text-gray-900" : "text-gray-400"
+                              }`}
                             >
+                              <option value="" disabled className="text-gray-400">
+                                Pilih barang
+                              </option>
                               {produkTersedia.map((produk) => (
-                                <option key={produk} value={produk}>
+                                <option
+                                  key={produk}
+                                  value={produk}
+                                  className="text-gray-900"
+                                >
                                   {produk}
                                 </option>
                               ))}
@@ -759,10 +770,11 @@ function ManajemenPesanan() {
                               type="number"
                               min="1"
                               value={item.jumlah}
+                              placeholder="500"
                               onChange={(e) =>
                                 ubahProduk(index, "jumlah", e.target.value)
                               }
-                              className="w-full rounded border px-2 py-2 text-sm"
+                              className="w-full rounded border px-2 py-2 text-sm placeholder:text-gray-400"
                             />
                           </td>
                           <td className="p-2 min-w-36">
@@ -770,10 +782,11 @@ function ManajemenPesanan() {
                               type="number"
                               min="0"
                               value={item.harga}
+                              placeholder="25000"
                               onChange={(e) =>
                                 ubahProduk(index, "harga", e.target.value)
                               }
-                              className="w-full rounded border px-2 py-2 text-sm"
+                              className="w-full rounded border px-2 py-2 text-sm placeholder:text-gray-400"
                             />
                           </td>
                           <td className="p-2 text-sm text-[#183153] whitespace-nowrap">
@@ -809,20 +822,21 @@ function ManajemenPesanan() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {[
-                    ["jenis", "Jenis Produk"],
-                    ["bahan", "Bahan yang Digunakan"],
-                    ["ukuran", "Ukuran"],
-                    ["warna", "Warna"],
-                    ["logo", "Detail Logo"],
-                    ["desain", "Spesifikasi Desain"],
-                  ].map(([nama, label]) => (
+                    ["jenis", "Jenis Produk", "Contoh: Kemasan Box Makanan"],
+                    ["bahan", "Bahan yang Digunakan", "Contoh: Karton Duplex 310gsm + Laminasi Doff"],
+                    ["ukuran", "Ukuran", "Contoh: 20 x 15 x 8 cm"],
+                    ["warna", "Warna", "Contoh: Navy & Emas (CMYK + Spot)"],
+                    ["logo", "Detail Logo", "Contoh: Emboss logo PT Sinar Abadi"],
+                    ["desain", "Spesifikasi Desain", "Contoh: Desain baru sesuai brand guideline"],
+                  ].map(([nama, label, contoh]) => (
                     <label key={nama} className="flex flex-col gap-1.5">
                       <span className="text-xs font-semibold">{label}</span>
                       <input
                         name={nama}
                         value={form[nama]}
                         onChange={ubahForm}
-                        className="rounded border px-3 py-2 text-sm"
+                        placeholder={contoh}
+                        className="rounded border px-3 py-2 text-sm placeholder:text-gray-400"
                       />
                     </label>
                   ))}
@@ -929,9 +943,17 @@ function ManajemenPesanan() {
                   <p className="font-semibold text-yellow-700">
                     Menunggu Persetujuan (v1.2)
                   </p>
-                  <p className="text-sm text-[#2864A6]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate("/persetujuan-desain", {
+                        state: { nomorPesanan: pesananDipilih.nomor },
+                      })
+                    }
+                    className="text-sm text-[#2864A6] hover:underline"
+                  >
                     Buka Persetujuan Desain →
-                  </p>
+                  </button>
                 </article>
 
                 <article className="bg-white rounded-lg border p-6 space-y-2">
@@ -947,9 +969,13 @@ function ManajemenPesanan() {
                       )
                     )}
                   </p>
-                  <p className="text-sm text-[#2864A6]">
+                  <button
+                    type="button"
+                    onClick={() => setTampilRiwayatPembayaran(true)}
+                    className="text-sm text-[#2864A6] hover:underline"
+                  >
                     Lihat Riwayat Pembayaran →
-                  </p>
+                  </button>
                 </article>
 
                 <article className="bg-white rounded-lg border p-6 space-y-2">
@@ -968,6 +994,53 @@ function ManajemenPesanan() {
           )}
         </main>
       </div>
+      {tampilRiwayatPembayaran && pesananDipilih && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="judul-riwayat-pembayaran"
+        >
+          <section className="w-full max-w-lg rounded-lg bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b px-6 py-4">
+              <h2
+                id="judul-riwayat-pembayaran"
+                className="text-lg font-bold text-[#183153]"
+              >
+                Riwayat Pembayaran
+              </h2>
+              <button
+                type="button"
+                onClick={() => setTampilRiwayatPembayaran(false)}
+                className="rounded border px-3 py-1 text-sm"
+              >
+                Tutup
+              </button>
+            </div>
+            <div className="space-y-4 p-6">
+              <p className="text-sm text-gray-500">
+                Pesanan {pesananDipilih.nomor}
+              </p>
+              <div className="rounded border p-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-semibold">Down Payment (DP)</p>
+                    <p className="text-xs text-gray-500">
+                      BYR-2026-210 • 14 Des 2026
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-semibold text-green-700">
+                      Rp 6.250.000
+                    </p>
+                    <p className="text-xs text-gray-500">Lunas</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
     </div>
   );
 }

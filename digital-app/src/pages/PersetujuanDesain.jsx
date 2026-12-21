@@ -98,6 +98,41 @@ const buatProgresDariPersetujuan = (nomor, persetujuan) => {
   return progresBaru;
 };
 
+// Sinkronkan tahap aktif dengan status tahapan agar daftar tidak
+// menampilkan tahap lama setelah proses diperbarui.
+const sinkronkanTahapAktif = (progres) => {
+  if (!progres || !Array.isArray(progres.tahapan)) return progres;
+
+  if (progres.status === "Disetujui") {
+    progres.tahapAktif = 5;
+    return progres;
+  }
+
+  if (progres.status === "Perlu Revisi") {
+    progres.tahapAktif = 2;
+    return progres;
+  }
+
+  const tahapBerjalan = progres.tahapan.findIndex(
+    (tahap) => tahap.status === "Sedang Berjalan"
+  );
+
+  if (tahapBerjalan !== -1) {
+    progres.tahapAktif = tahapBerjalan + 1;
+  } else {
+    const tahapSelesai = progres.tahapan.reduce(
+      (terakhir, tahap, index) =>
+        tahap.status === "Selesai" ? index + 1 : terakhir,
+      0
+    );
+
+    if (tahapSelesai > 0 && tahapSelesai < 5) {
+      progres.tahapAktif = tahapSelesai + 1;
+    }
+  }
+
+  return progres;
+};
 
 // Komponen utama
 function PersetujuanDesain() {
@@ -177,6 +212,8 @@ useEffect(() => {
       );
     }
   });
+
+  dataProgres = dataProgres.map(sinkronkanTahapAktif);
 
   // Simpan seluruh progres tanpa menghapus data sebelumnya.
   simpanProgres(dataProgres);
@@ -358,9 +395,6 @@ const lanjutkanPesanan = (item) => {
       {/* SIDEBAR */}
       <aside className="hidden w-64 shrink-0 flex-col bg-[#183153] text-white lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded bg-[#16A6A1] font-semibold">
-            DH
-          </div>
 
           <div>
             <p className="text-sm font-semibold">
