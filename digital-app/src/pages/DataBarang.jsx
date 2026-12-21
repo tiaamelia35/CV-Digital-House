@@ -1,6 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {
+  getBarang,
+  tambahBarang,
+  ubahBarang,
+  hapusBarangAPI
+} from "../services/barangService";
 
 const dataAwal = [
   {
@@ -42,10 +48,8 @@ const formKosong = {
 };
 
 function DataBarang() {
-  const [barang, setBarang] = useState(() => {
-    const tersimpan = localStorage.getItem("digitalHouseBarang");
-    return tersimpan ? JSON.parse(tersimpan) : dataAwal;
-  });
+  const [barang, setBarang] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
   const [filterKelompok, setFilterKelompok] = useState("Semua Kelompok Barang");
@@ -58,8 +62,19 @@ function DataBarang() {
     useState(false);
 
   useEffect(() => {
-    localStorage.setItem("digitalHouseBarang", JSON.stringify(barang));
-  }, [barang]);
+  const ambilBarang = async () => {
+    try {
+      const data = await getBarang();
+      setBarang(data);
+    } catch (error) {
+      alert("Gagal mengambil data barang: " + error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  ambilBarang();
+}, []);
 
   const kelompokStandar = [
     "Kemasan",
@@ -113,61 +128,71 @@ function DataBarang() {
     setForm({ ...form, [name]: value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!form.kelompok) {
-      alert("Silakan pilih kelompok barang.");
-      return;
-    }
+  if (!form.kelompok) {
+    alert("Silakan pilih kelompok barang.");
+    return;
+  }
 
+  const dataBarang = {
+    ...form,
+    stok: Number(form.stok),
+    hargaSatuan: Number(form.hargaSatuan),
+    hargaJual: Number(form.hargaJual)
+  };
+
+  try {
     if (editId) {
-      setBarang(
-        barang.map((item) =>
-          item.id === editId
-            ? {
-                ...item,
-                ...form,
-                stok: Number(form.stok),
-                hargaSatuan: Number(form.hargaSatuan),
-                hargaJual: Number(form.hargaJual),
-              }
-            : item
+      const hasil = await ubahBarang(editId, dataBarang);
+
+      setBarang((sebelumnya) =>
+        sebelumnya.map((item) =>
+          item.id === editId ? hasil : item
         )
       );
+
+      alert("Data barang berhasil diperbarui!");
     } else {
-      const nomorBaru =
-        barang.reduce((terbesar, item) => {
-          const nomor = Number(item.id.split("-")[1]);
-          return nomor > terbesar ? nomor : terbesar;
-        }, 0) + 1;
+      const hasil = await tambahBarang(dataBarang);
 
-      const barangBaru = {
-        id: `BRG-${String(nomorBaru).padStart(3, "0")}`,
-        ...form,
-        stok: Number(form.stok),
-        hargaSatuan: Number(form.hargaSatuan),
-        hargaJual: Number(form.hargaJual),
-      };
+      setBarang((sebelumnya) => [...sebelumnya, hasil]);
 
-      setBarang([...barang, barangBaru]);
+      alert("Barang berhasil ditambahkan!");
     }
 
     setModalOpen(false);
     setForm(formKosong);
     setEditId(null);
-  };
+
+  } catch (error) {
+    alert("Gagal menyimpan barang: " + error.message);
+  }
+};
 
   const konfirmasiHapus = (id) => {
     setHapusId(id);
     setModalHapus(true);
   };
 
-  const hapusBarang = () => {
-    setBarang(barang.filter((item) => item.id !== hapusId));
+  const hapusBarang = async () => {
+  try {
+    await hapusBarangAPI(hapusId);
+
+    setBarang((sebelumnya) =>
+      sebelumnya.filter((item) => item.id !== hapusId)
+    );
+
     setModalHapus(false);
     setHapusId(null);
-  };
+
+    alert("Barang berhasil dihapus!");
+
+  } catch (error) {
+    alert("Gagal menghapus barang: " + error.message);
+  }
+};
 
   return (
     <div className="min-h-screen flex bg-[#F5F7FA] text-[#0B1C30] font-['Inter']">
@@ -303,6 +328,7 @@ function DataBarang() {
                 </thead>
 
                 <tbody className="divide-y divide-[#D3DCE8]">
+                  
                   {barangTampil.map((item) => (
                     <tr key={item.id} className="hover:bg-[#F5F7FA]">
                       <td className="px-4 py-3.5 font-mono text-sm text-[#183153]">

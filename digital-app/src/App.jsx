@@ -86,6 +86,12 @@ function App() {
           element={<DisetujuiRevisi />}
         />
         <Route path="/dashboard-keuangan" element={<Keuangan />} />
+        <Route path="/keuangan/supplier" element={<Keuangan />} />
+        <Route path="/keuangan/pembelian" element={<Keuangan />} />
+        <Route path="/keuangan/pembelian/buat" element={<Keuangan />} />
+        <Route path="/keuangan/penerimaan-barang" element={<Keuangan />} />
+        <Route path="/keuangan/pembayaran" element={<Keuangan />} />
+        <Route path="/keuangan/pembayaran/catat" element={<Keuangan />} />
       </Routes>
     </BrowserRouter>
   );

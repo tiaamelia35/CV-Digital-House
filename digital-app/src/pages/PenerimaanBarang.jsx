@@ -1,48 +1,23 @@
 import React, { useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { useSharedFinance } from "../hooks/useSharedFinance";
+import { defaultPurchases, defaultReceipts } from "../services/financeStorage";
 import "./PenerimaanBarang.css";
-
-// Data master PO (Nomor Pembelian) untuk auto-fill Supplier & Nama Barang
-const masterPembelian = [
-  {
-    nomorPO: "PO-2026-0054",
-    supplier: "PT Kertas Jaya Makmur",
-    namaBarang: "Kertas Art Carton 260gsm",
-  },
-  {
-    nomorPO: "PO-2026-0055",
-    supplier: "CV Tinta Warna Sejati",
-    namaBarang: "Tinta Magenta Eco-Solvent",
-  },
-  {
-    nomorPO: "PO-2026-0056",
-    supplier: "PT Media Cetak Nusantara",
-    namaBarang: "Vinyl Banner Flexi 280gsm",
-  },
-];
-
-// Data awal tabel penerimaan barang
-const initialPenerimaan = [
-  {
-    id: "TRM-2026-0048",
-    nomorPO: "PO-2026-0053",
-    supplier: "CV Tinta Warna Sejati",
-    idPengguna: "USR-003",
-    tanggal: "2026-12-12",
-    namaBarang: "Tinta Cyan Eco-Solvent",
-    keterangan: "Diterima lengkap, kondisi baik",
-  },
-];
 
 function PenerimaanBarang() {
   const navigate = useNavigate();
   const tableRef = useRef(null);
   const formRef = useRef(null);
-
-  const [penerimaanList, setPenerimaanList] = useState(() => {
-    const saved = localStorage.getItem("dataPenerimaanList");
-    return saved ? JSON.parse(saved) : initialPenerimaan;
-  });
+  const [sharedPurchases, setSharedPurchases] = useSharedFinance("purchases", defaultPurchases);
+  const [penerimaanList, setPenerimaanList] = useSharedFinance("receipts", defaultReceipts);
+  const masterPembelian = sharedPurchases
+    .filter((purchase) => purchase.status !== "Diterima Lengkap")
+    .map((purchase) => ({
+      nomorPO: purchase.id,
+      supplier: purchase.supplierName,
+      namaBarang: purchase.items?.map((item) => item.name).join(", ") || "",
+    }));
+  const firstPurchase = masterPembelian[0];
 
   // Hitung ID Penerimaan otomatis berikutnya (contoh: TRM-2026-0049)
   const generateNextId = (list) => {
@@ -56,11 +31,11 @@ function PenerimaanBarang() {
 
   const [formData, setFormData] = useState(() => ({
     id: generateNextId(penerimaanList),
-    nomorPO: masterPembelian[0].nomorPO,
-    supplier: masterPembelian[0].supplier,
+    nomorPO: firstPurchase?.nomorPO || "",
+    supplier: firstPurchase?.supplier || "",
     idPengguna: "USR-003",
     tanggal: "2026-12-14",
-    namaBarang: masterPembelian[0].namaBarang,
+    namaBarang: firstPurchase?.namaBarang || "",
     keterangan: "Barang diterima lengkap, kondisi baik dan sesuai pesanan pembelian.",
   }));
 
@@ -104,7 +79,13 @@ function PenerimaanBarang() {
     const newEntry = { ...formData };
     const updatedList = [...penerimaanList, newEntry];
     setPenerimaanList(updatedList);
-    localStorage.setItem("dataPenerimaanList", JSON.stringify(updatedList));
+    setSharedPurchases((current) =>
+      current.map((purchase) =>
+        purchase.id === formData.nomorPO
+          ? { ...purchase, status: "Diterima Lengkap" }
+          : purchase
+      )
+    );
 
     // Reset ID ke nomor urut berikutnya
     setFormData((prev) => ({
