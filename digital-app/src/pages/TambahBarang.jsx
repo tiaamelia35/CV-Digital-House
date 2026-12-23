@@ -274,7 +274,7 @@ function TambahBarang() {
                 </label>
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-xs font-semibold">Stok Barang *</span>
+                  <span className="text-xs font-semibold">Persediaan Barang *</span>
                   <input type="number" min="0" name="stok" value={form.stok} onChange={handleChange} required placeholder="Contoh: 100" className="rounded border border-[#D3DCE8] px-3 py-2 text-sm placeholder:text-gray-400" />
                 </label>
 

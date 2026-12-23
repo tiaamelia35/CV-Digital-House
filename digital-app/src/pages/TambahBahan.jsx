@@ -325,7 +325,7 @@ function TambahBahan() {
                 {/* Baris 4 */}
                 <div className="form-group">
                   <label>
-                    Stok Awal <span className="required">*</span>
+                    Persediaan Awal <span className="required">*</span>
                   </label>
                   <input
                     type="number"
@@ -339,14 +339,14 @@ function TambahBahan() {
                 </div>
 
                 <div className="form-group">
-                  <label>Indikator Stok (Otomatis)</label>
+                  <label>Indikator Persediaan (Otomatis)</label>
                   <div className="indicator-box">
                     <span
                       className={`badge ${
                         isStokMenipis ? "badge-danger" : "badge-success"
                       }`}
                     >
-                      {isStokMenipis ? "Stok Menipis" : "Stok Aman"}
+                      {isStokMenipis ? "Persediaan Menipis" : "Persediaan Aman"}
                     </span>
                     <span className="indicator-note">
                       Otomatis, tidak perlu diinput

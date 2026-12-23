@@ -579,8 +579,8 @@ const semuaAktivitas = persetujuan;
                             : "bg-amber-100 text-amber-800"
                         }`}>
                           {stok <= minimum / 2
-                            ? "Stok Menipis"
-                            : "Perlu Restok"}
+                            ? "Persediaan Menipis"
+                            : "Perlu Pengisian Ulang"}
                         </span>
                       </div>
                     );

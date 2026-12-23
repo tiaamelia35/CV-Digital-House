@@ -315,7 +315,7 @@ function DataBarang() {
                       "Kelompok",
                       "Ukuran",
                       "Warna",
-                      "Stok",
+                      "Persediaan",
                       "Harga Satuan",
                       "Harga Jual",
                       "Aksi",

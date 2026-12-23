@@ -169,7 +169,7 @@ function DataBahan() {
                     <th>Jenis Bahan</th>
                     <th>Warna</th>
                     <th>Satuan</th>
-                    <th>Stok Bahan</th>
+                    <th>Persediaan Bahan</th>
                     <th>Indikator</th>
                     <th>Harga Bahan</th>
                     <th className="text-right">Aksi</th>
