@@ -256,9 +256,9 @@ function TambahBarang() {
             {/* Spesifikasi dan Stok */}
             <section className="bg-white rounded-xl border border-[#D3DCE8] shadow-sm p-6 flex flex-col gap-4">
               <header className="border-b border-[#D3DCE8] pb-2">
-                <h2 className="font-semibold text-[#183153]">2. Spesifikasi Fisik & Stok</h2>
+                <h2 className="font-semibold text-[#183153]">2. Spesifikasi Fisik & Persediaan</h2>
                 <p className="text-xs text-gray-500 mt-1">
-                  Detail ukuran, warna, serta jumlah stok awal barang.
+                  Detail ukuran, warna, serta jumlah persediaan awal barang.
                 </p>
               </header>
 
