@@ -533,7 +533,7 @@ const semuaAktivitas = persetujuan;
               <header className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-semibold text-[#183153]">
-                    Ringkasan Stok Kritis
+                    Ringkasan Persediaan Kritis
                   </h2>
                   <p className="mt-1 text-xs text-[#38485D]">
                     Barang dan bahan yang perlu pengadaan ulang
@@ -591,10 +591,10 @@ const semuaAktivitas = persetujuan;
                       inventory
                     </span>
                     <p className="mt-2 text-sm font-medium text-[#38485D]">
-                      Belum ada stok kritis
+                      Belum ada persediaan kritis
                     </p>
                     <p className="mt-1 text-xs text-[#68788F]">
-                      Data stok barang dan bahan akan muncul di sini.
+                      Data persediaan barang dan bahan akan muncul di sini.
                     </p>
                   </div>
                 )}
