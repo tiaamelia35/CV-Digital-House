@@ -58,7 +58,7 @@ const produkTersedia = [
 ];
 
 const formAwal = {
-  pelanggan: "PLG-001",
+  pelanggan: "",
   po: "",
   tanggal: "",
   estimasi: "",
@@ -124,11 +124,37 @@ function ManajemenPesanan() {
 
   // Mengambil data pelanggan dari halaman Data Pelanggan.
   const [pelanggan] = useState(() => {
+    const pelangganAwal = [
+      { id: "PLG-001", nama: "Hendra Wijaya" },
+      { id: "PLG-002", nama: "Ratna Sari" },
+      { id: "PLG-003", nama: "Dimas Prakoso" },
+      { id: "PLG-004", nama: "Nadia Kusuma" },
+    ];
+
     try {
       const tersimpan = localStorage.getItem("dataPelanggan");
-      return tersimpan ? JSON.parse(tersimpan) : [];
+      const dataTersimpan = tersimpan ? JSON.parse(tersimpan) : pelangganAwal;
+
+      if (!Array.isArray(dataTersimpan)) return pelangganAwal;
+
+      const gabungan = [...dataTersimpan];
+      pelangganAwal.forEach((defaultPelanggan) => {
+        if (
+          !gabungan.some(
+            (item) => String(item.id) === String(defaultPelanggan.id)
+          )
+        ) {
+          gabungan.push(defaultPelanggan);
+        }
+      });
+
+      return gabungan.sort((a, b) =>
+        String(a.id).localeCompare(String(b.id), undefined, {
+          numeric: true,
+        })
+      );
     } catch {
-      return [];
+      return pelangganAwal;
     }
   });
 
@@ -223,7 +249,6 @@ function ManajemenPesanan() {
     } else {
       setForm({
         ...formAwal,
-        pelanggan: pelanggan.length > 0 ? pelanggan[0].id : "",
         po: nomorPOBerikutnya(),
         produk: [{ ...formAwal.produk[0] }],
       });
@@ -652,11 +677,22 @@ function ManajemenPesanan() {
 
                   <label className="flex flex-col gap-1.5">
                     <span className="text-xs font-semibold">ID Pelanggan</span>
-                    <input
-                      readOnly
+                    <select
+                      name="pelanggan"
                       value={form.pelanggan}
-                      className="rounded border bg-gray-100 px-3 py-2 text-sm font-mono"
-                    />
+                      onChange={ubahForm}
+                      required
+                      className="rounded border px-3 py-2 text-sm font-mono"
+                    >
+                      <option value="" disabled>
+                        Pilih pelanggan
+                      </option>
+                      {pelanggan.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.id} — {item.nama}
+                        </option>
+                      ))}
+                    </select>
                   </label>
 
                   <label className="flex flex-col gap-1.5">

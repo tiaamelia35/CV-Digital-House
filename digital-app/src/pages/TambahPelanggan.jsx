@@ -18,10 +18,16 @@ function TambahPelanggan() {
   const pelangganTersimpan = JSON.parse(
     localStorage.getItem("dataPelanggan") || "[]"
   );
-
-  const idPelanggan = `PLG-${String(
-    pelangganTersimpan.length + 5
-  ).padStart(3, "0")}`;
+  const daftarPelanggan = Array.isArray(pelangganTersimpan)
+    ? pelangganTersimpan
+    : [];
+  const nomorTerakhir = Math.max(
+    4,
+    ...daftarPelanggan.map((item) =>
+      Number(String(item.id || "").split("-")[1]) || 0
+    )
+  );
+  const idPelanggan = `PLG-${String(nomorTerakhir + 1).padStart(3, "0")}`;
 
   const handleSimpan = (e) => {
     e.preventDefault();
